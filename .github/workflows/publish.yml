@@ -1,12 +1,13 @@
 # Verified ASA Terminarz v1.2.41: optional past appointments in calendar (default OFF)
 # Public releases contain binaries and checksums only. Private source is not published.
 # Public release 1.2.5: publish verified notifications update
+# Recovery: re-run publication immediately on a publisher change; scheduled runs are best effort.
 name: ASA - Terminarz | publiczny kanal aktualizacji
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
     paths:
