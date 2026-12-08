@@ -55,3 +55,14 @@ jobs:
               --latest
           fi
           echo "Public release: https://github.com/$GH_REPO/releases/tag/$tag"
+      - name: Potwierdz publiczna dostepnosc aktualizacji
+        if: steps.staged.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.staged.outputs.version }}
+          GH_REPO: driver4f-ui/asa-terminarz-updates
+        run: |
+          set -euo pipefail
+          tag="terminarz-v${VERSION}"
+          gh release view "$tag" --repo "$GH_REPO" --json isDraft,isPrerelease,assets > release-status.json
+          python3 -c 'import json,sys; v=sys.argv[1]; d=json.load(open("release-status.json")); expected={"ASA-Terminarz-Windows.exe","ASA-Terminarz-Windows.exe.sha256",f"ASA-Terminarz-Setup-v{v}.exe",f"ASA-Terminarz-Setup-v{v}.exe.sha256"}; assert not d["isDraft"] and not d["isPrerelease"] and expected <= {a["name"] for a in d["assets"]}, "Public release incomplete"; print("Public release verified:",v)' "$VERSION"
