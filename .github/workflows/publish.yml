@@ -11,6 +11,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/files.py'
+      - 'scripts/test_range.py'
       - 'scripts/release_from_staging.py'
       - '.github/workflows/publish.yml'
 

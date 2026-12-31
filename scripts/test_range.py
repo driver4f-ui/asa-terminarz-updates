@@ -24,6 +24,7 @@ old = {i["name"]: i["sha256"] for i in index(releases[1])} if len(releases)>1 el
 changed = [i for i in files if old.get(i["name"]) != i["sha256"]]
 print(current["tag_name"], "files", len(files), "changed", len(changed),
       "compressed bytes", sum(i["length"] for i in changed), flush=True)
+print("Full setup bytes", next(a["size"] for a in current["assets"] if a["name"].startswith("ASA-Terminarz-Setup-") and a["name"].endswith(".exe")))
 if old:
     print("Compared with", releases[1]["tag_name"], [i["name"] for i in changed[:15]])
 size = sum(i["length"] for i in files)
