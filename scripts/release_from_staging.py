@@ -122,6 +122,7 @@ def main() -> None:
     if release is not None:
         published = {asset.get("name") for asset in release.get("assets", [])}
         required = {
+            "asa-files.bin", "asa-files.json",
             "ASA-Terminarz-Windows.exe",
             "ASA-Terminarz-Windows.exe.sha256",
             f"ASA-Terminarz-Setup-v{version}.exe",

@@ -23,7 +23,10 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Pobierz konfiguracje kanalu aktualizacji
         uses: actions/checkout@v6
@@ -33,7 +36,12 @@ jobs:
         id: staged
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_from_staging.py
+        run: python scripts/release_from_staging.py
+      - name: Przygotuj indeks i skompresowane pliki programu
+        if: steps.staged.outputs.version != ''
+        env:
+          VERSION: ${{ steps.staged.outputs.version }}
+        run: python scripts/files.py
       - name: Publikuj oficjalne GitHub Releases
         if: steps.staged.outputs.version != ''
         env:
@@ -45,9 +53,9 @@ jobs:
           tag="terminarz-v${VERSION}"
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists; verifying/uploading complete assets."
-            gh release upload "$tag" release/*.exe release/*.sha256 --clobber --repo "$GH_REPO"
+            gh release upload "$tag" release/*.exe release/*.sha256 release/asa-files.* --clobber --repo "$GH_REPO"
           else
-            gh release create "$tag" release/*.exe release/*.sha256 \
+            gh release create "$tag" release/*.exe release/*.sha256 release/asa-files.* \
               --repo "$GH_REPO" \
               --target main \
               --title "ASA - Terminarz v${VERSION}" \
@@ -65,4 +73,4 @@ jobs:
           set -euo pipefail
           tag="terminarz-v${VERSION}"
           gh release view "$tag" --repo "$GH_REPO" --json isDraft,isPrerelease,assets > release-status.json
-          python3 -c 'import json,sys; v=sys.argv[1]; d=json.load(open("release-status.json")); expected={"ASA-Terminarz-Windows.exe","ASA-Terminarz-Windows.exe.sha256",f"ASA-Terminarz-Setup-v{v}.exe",f"ASA-Terminarz-Setup-v{v}.exe.sha256"}; assert not d["isDraft"] and not d["isPrerelease"] and expected <= {a["name"] for a in d["assets"]}, "Public release incomplete"; print("Public release verified:",v)' "$VERSION"
+          python -c 'import json,sys; v=sys.argv[1]; d=json.load(open("release-status.json")); expected={"asa-files.json","asa-files.bin","ASA-Terminarz-Windows.exe","ASA-Terminarz-Windows.exe.sha256",f"ASA-Terminarz-Setup-v{v}.exe",f"ASA-Terminarz-Setup-v{v}.exe.sha256"}; assert not d["isDraft"] and not d["isPrerelease"] and expected <= {a["name"] for a in d["assets"]}, "Public release incomplete"; print("Public release verified:",v)' "$VERSION"
