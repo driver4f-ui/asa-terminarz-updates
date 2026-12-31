@@ -36,3 +36,5 @@ if __name__ == "__main__":
                         "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={root}"],
                        check=True, timeout=180)
         build(root, out, v)
+        Path("release-notes.txt").write_text((root / "CO_NOWEGO.txt").read_text(
+            encoding="utf-8-sig"), encoding="utf-8")

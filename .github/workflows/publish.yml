@@ -59,7 +59,7 @@ jobs:
               --repo "$GH_REPO" \
               --target main \
               --title "ASA - Terminarz v${VERSION}" \
-              --notes "Oficjalna wersja programu ASA - Terminarz Windows. Instalator i EXE zsumowane SHA-256. Kod strony ASA Workshop pozostaje prywatny." \
+              --notes-file release-notes.txt \
               --latest
           fi
           echo "Public release: https://github.com/$GH_REPO/releases/tag/$tag"
@@ -74,3 +74,8 @@ jobs:
           tag="terminarz-v${VERSION}"
           gh release view "$tag" --repo "$GH_REPO" --json isDraft,isPrerelease,assets > release-status.json
           python -c 'import json,sys; v=sys.argv[1]; d=json.load(open("release-status.json")); expected={"asa-files.json","asa-files.bin","ASA-Terminarz-Windows.exe","ASA-Terminarz-Windows.exe.sha256",f"ASA-Terminarz-Setup-v{v}.exe",f"ASA-Terminarz-Setup-v{v}.exe.sha256"}; assert not d["isDraft"] and not d["isPrerelease"] and expected <= {a["name"] for a in d["assets"]}, "Public release incomplete"; print("Public release verified:",v)' "$VERSION"
+      - name: Sprawdz pobieranie fragmentow i rozmiar zmian
+        if: steps.staged.outputs.version != '' || github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/test_range.py
